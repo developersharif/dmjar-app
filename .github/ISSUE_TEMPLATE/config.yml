@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Help with your account or a customer
+    url: mailto:contact@dmjar.com
+    about: Write to us; account and customer details never belong in a public issue.

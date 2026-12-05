@@ -1,0 +1,27 @@
+# A public repo's logs can be read by anyone and there is no per-run privacy setting, so the moment a release run
+# succeeds its logs are deleted (the run, its status and the store builds stay). A failed run keeps its logs so they
+# can be read; delete them by hand afterwards:
+#   gh api -X DELETE repos/developersharif/dmjar-app/actions/runs/<RUN_ID>/logs
+name: wipe-logs
+
+on:
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  wipe:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete the release run's logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$RUN_ID/logs"
+          echo "logs deleted for run $RUN_ID"
