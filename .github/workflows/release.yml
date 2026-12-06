@@ -113,6 +113,12 @@ jobs:
           npm install --global --silent "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
           pnpm install --frozen-lockfile --reporter=silent --filter @chatbot/mobile... --filter @chatbot/inbox-app...
           sudo gem install fastlane -v "$FASTLANE_VERSION" --no-document --silent > /dev/null
+      - name: Firebase config for push (ADR-0212 amendment 5; kept out of the source repo)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          test -n "$GOOGLE_SERVICES_JSON_BASE64"
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > mobile/android/app/google-services.json
       - name: Build the web layer into the Android shell
         run: pnpm --filter @chatbot/mobile run sync:android > /dev/null
       - name: Bundle, sign and upload to Play
@@ -151,6 +157,12 @@ jobs:
           npm install --global --silent "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
           pnpm install --frozen-lockfile --reporter=silent --filter @chatbot/mobile... --filter @chatbot/inbox-app...
           command -v fastlane > /dev/null || sudo gem install fastlane -v "$FASTLANE_VERSION" --no-document --silent
+      - name: Firebase config for push (ADR-0212 amendment 5; kept out of the source repo)
+        env:
+          GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+        run: |
+          test -n "$GOOGLE_SERVICE_INFO_PLIST_BASE64"
+          printf '%s' "$GOOGLE_SERVICE_INFO_PLIST_BASE64" | base64 --decode > mobile/ios/App/App/GoogleService-Info.plist
       - name: Build the web layer into the iOS shell
         run: pnpm --filter @chatbot/mobile run sync:ios > /dev/null
       - name: Archive, sign and upload to TestFlight
